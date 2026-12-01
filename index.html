@@ -1,0 +1,81 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2775.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Gaytsa Primary School - Live QR Scanner&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://unpkg.com/html5-qrcode"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; text-align: center; padding: 16px; margin: 0; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>h2 { margin: 8px 0 4px; font-size: 1.15rem; color: #34d399; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>p { font-size: 0.85rem; color: #94a3b8; margin: 0 0 12px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#reader { width: 100%; max-width: 420px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 2px solid #10b981; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#status { margin-top: 12px; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; background: #1e293b; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;h2&gt;📷 Live Classroom QR Arrival Scanner&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;p&gt;Hold Student or Teacher QR ID Card in front of the MacBook camera&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="reader"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="status"&gt;Starting webcam...&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const params = new URLSearchParams(window.location.search);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const gasUrl = params.get("gasUrl");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const checkpoint = params.get("checkpoint") || "Main Classroom Entrance";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let lastScan = "";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let lastTime = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function onScanSuccess(decodedText) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const now = Date.now();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (decodedText === lastScan &amp;&amp; now - lastTime &lt; 3500) return; // Prevent duplicate scans</p>
+<p class="p1"><span class="Apple-converted-space">      </span>lastScan = decodedText;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>lastTime = now;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const status = document.getElementById("status");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>status.style.background = "#065f46";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>status.innerText = "✅ Scanned: " + decodedText + " — Logging...";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Send scan back to main Apps Script tab if open</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (window.opener &amp;&amp; !window.opener.closed) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.opener.postMessage({ type: "QR_SCAN", payload: decodedText }, "*");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Also log directly to Google Apps Script endpoint</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (gasUrl) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fetch(gasUrl + "?action=scan&amp;payload=" + encodeURIComponent(decodedText) + "&amp;checkpoint=" + encodeURIComponent(checkpoint), { mode: "no-cors" })</p>
+<p class="p1"><span class="Apple-converted-space">          </span>.then(() =&gt; { status.innerText = "✅ Logged: " + decodedText; })</p>
+<p class="p1"><span class="Apple-converted-space">          </span>.catch(() =&gt; { status.innerText = "⚠️ Sent to main window: " + decodedText; });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const html5QrCode = new Html5Qrcode("reader");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>html5QrCode.start(</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ facingMode: "user" }, // Uses MacBook webcam cleanly</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ fps: 10, qrbox: { width: 240, height: 240 } },</p>
+<p class="p1"><span class="Apple-converted-space">      </span>onScanSuccess</p>
+<p class="p1"><span class="Apple-converted-space">    </span>).then(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("status").innerText = "🟢 Camera active — Ready to scan QR cards";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}).catch(err =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("status").style.background = "#7f1d1d";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("status").innerText = "❌ Camera error: " + err;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
